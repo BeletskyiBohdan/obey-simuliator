@@ -1,0 +1,868 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Гра-Лабіринт (Мобільна версія)</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 10px;
+            touch-action: manipulation;
+        }
+        .container {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            padding: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            max-width: 100%;
+            width: 100%;
+        }
+        h1 {
+            text-align: center;
+            color: #667eea;
+            margin-bottom: 15px;
+            font-size: 2em;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.1);
+        }
+        .modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 2000;
+        }
+        .modal-content {
+            background: white;
+            padding: 30px;
+            border-radius: 20px;
+            text-align: center;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.4);
+            max-width: 90%;
+            width: 350px;
+        }
+        .modal-content h2 {
+            color: #667eea;
+            margin-bottom: 15px;
+        }
+        .modal-content input, .modal-content select {
+            width: 100%;
+            padding: 12px;
+            margin: 10px 0;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 16px;
+            box-sizing: border-box;
+        }
+        .modal-content button {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 12px 30px;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            cursor: pointer;
+            margin-top: 10px;
+            width: 100%;
+        }
+        .controls {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+            flex-wrap: wrap;
+            justify-content: center;
+            align-items: center;
+        }
+        .control-group {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex: 1;
+            min-width: 200px;
+        }
+        label {
+            font-weight: 600;
+            color: #555;
+            white-space: nowrap;
+        }
+        select, button {
+            padding: 10px 15px;
+            border: none;
+            border-radius: 8px;
+            font-size: 14px;
+            cursor: pointer;
+            transition: all 0.3s;
+            flex: 1;
+        }
+        select {
+            background: #f0f0f0;
+            color: #333;
+            min-width: 120px;
+        }
+        button {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            font-weight: 600;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+            min-width: 120px;
+        }
+        button:hover, button:active {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.6);
+        }
+        .repent-group {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 5px;
+            min-width: 200px;
+        }
+        .slider-container {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex: 1;
+            min-width: 250px;
+        }
+        #obedience {
+            flex: 1;
+            height: 8px;
+            border-radius: 5px;
+            outline: none;
+            -webkit-appearance: none;
+            background: linear-gradient(to right, #f44336 0%, #ff9800 50%, #4CAF50 100%);
+        }
+        #obedience::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: white;
+            cursor: pointer;
+            border: 3px solid #667eea;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
+        }
+        #obedience::-moz-range-thumb {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: white;
+            cursor: pointer;
+            border: 3px solid #667eea;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
+        }
+        #obedienceValue {
+            font-weight: bold;
+            color: #667eea;
+            min-width: 45px;
+            white-space: nowrap;
+        }
+        #canvasContainer {
+            display: flex;
+            justify-content: center;
+            margin-bottom: 15px;
+        }
+        canvas {
+            border: 3px solid #667eea;
+            border-radius: 10px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            background: white;
+            max-width: 100%;
+            height: auto;
+        }
+        .dpad {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+            margin: 15px 0;
+        }
+        .dpad-h {
+            display: flex;
+            gap: 15px;
+        }
+        .dpad button {
+            width: 56px;
+            height: 56px;
+            font-size: 20px;
+            border-radius: 12px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);
+            cursor: pointer;
+            transition: all 0.2s;
+            touch-action: manipulation;
+            -webkit-tap-highlight-color: transparent;
+            user-select: none;
+        }
+        .dpad button:active {
+            transform: translateY(2px);
+            box-shadow: 0 2px 8px rgba(102, 126, 234, 0.4);
+        }
+        .legend {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            flex-wrap: wrap;
+            margin-top: 15px;
+            font-size: 13px;
+        }
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .legend-box {
+            width: 18px;
+            height: 18px;
+            border-radius: 4px;
+            border: 2px solid #333;
+        }
+        .info {
+            text-align: center;
+            color: #555;
+            font-size: 13px;
+            margin-top: 15px;
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 10px;
+            line-height: 1.4;
+        }
+        .info strong {
+            color: #667eea;
+        }
+        .repent-info {
+            font-size: 11px;
+            color: #666;
+            text-align: center;
+        }
+        .win-message, .death-message {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) scale(0);
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px 40px;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.4);
+            text-align: center;
+            z-index: 1000;
+            transition: transform 0.5s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+            max-width: 90%;
+        }
+        .death-message {
+            background: linear-gradient(135deg, #f44336 0%, #d32f2f 100%);
+            font-size: 1.8em;
+            font-weight: bold;
+        }
+        .win-message.show, .death-message.show {
+            transform: translate(-50%, -50%) scale(1);
+        }
+        .win-message h2 {
+            font-size: 2.2em;
+            margin-bottom: 15px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+        }
+        .win-message p {
+            font-size: 1.1em;
+            margin-bottom: 10px;
+        }
+        .popup {
+            position: fixed;
+            color: white;
+            padding: 8px 12px;
+            border-radius: 8px;
+            font-weight: bold;
+            font-size: 18px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+            pointer-events: none;
+            z-index: 100;
+            animation: popupFade 1.5s ease-out forwards;
+        }
+        .damage-popup {
+            background: #f44336;
+        }
+        .heal-popup {
+            background: #4CAF50;
+        }
+        .want-popup {
+            background: #9C27B0;
+        }
+        @keyframes popupFade {
+            0% { opacity: 1; transform: translateY(0) scale(1); }
+            100% { opacity: 0; transform: translateY(-30px) scale(1.2); }
+        }
+        @keyframes shake {
+            0%, 100% { transform: translate(0, 0); }
+            25% { transform: translate(-3px, 0); }
+            75% { transform: translate(3px, 0); }
+        }
+        .legend-boy { background: #2196F3; }
+        .legend-girl { background: #e91e63; }
+
+        /* Desktop: hide dpad */
+        @media (min-width: 769px) {
+            #dpad { display: none !important; }
+            .container { max-width: 800px; padding: 30px; }
+            h1 { font-size: 2.5em; margin-bottom: 20px; }
+            .controls { gap: 15px; }
+            .slider-container { min-width: auto; }
+            #obedience { width: 200px; }
+            .legend { gap: 20px; font-size: 14px; }
+            .info { font-size: 14px; }
+            .dpad button { /* not shown */ }
+        }
+
+        /* Small mobile optimizations */
+        @media (max-width: 480px) {
+            .controls { flex-direction: column; }
+            .control-group { min-width: auto; flex: none; }
+            .repent-group { min-width: auto; }
+            .dpad button { width: 50px; height: 50px; font-size: 18px; }
+            .dpad-h { gap: 12px; }
+            .dpad { gap: 6px; }
+            .legend { gap: 10px; font-size: 12px; }
+            .legend-box { width: 16px; height: 16px; }
+            .info { font-size: 12px; padding: 12px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="modal" id="playerModal">
+        <div class="modal-content">
+            <h2>👤 Створіть персонажа</h2>
+            <input type="text" id="playerName" placeholder="Введіть ім'я">
+            <select id="playerGender">
+                <option value="boy">👦 Хлопчик</option>
+                <option value="girl">👧 Дівчинка</option>
+            </select>
+            <button id="startGame">🚀 Почати гру</button>
+        </div>
+    </div>
+
+    <div class="container" id="gameContainer" style="display: none;">
+        <h1 id="gameTitle">🎮 Лабіринт <span id="playerNameDisplay"></span></h1>
+       
+        <div class="controls">
+            <div class="control-group">
+                <label for="size">Розмір:</label>
+                <select id="size">
+                    <option value="10">10×10 (Легко)</option>
+                    <option value="15" selected>15×15 (Середнє)</option>
+                    <option value="20">20×20 (Складно)</option>
+                    <option value="25">25×25 (Дуже складно)</option>
+                </select>
+            </div>
+            <div class="control-group slider-container">
+                <label for="obedience">Слухняність:</label>
+                <input type="range" id="obedience" min="0" max="99" value="50">
+                <span id="obedienceValue">50%</span>
+            </div>
+            <button id="newMaze">🔄 Новий лабіринт</button>
+            <div class="repent-group">
+                <button id="repent">🙏 Покаятись</button>
+                <span class="repent-info" id="sins">Непрощені гріхи: <strong>0</strong></span>
+                <br><span class="repent-info">(збільшує слухняність до середнього значення)</span>
+            </div>
+        </div>
+        <div id="canvasContainer">
+            <canvas id="mazeCanvas"></canvas>
+        </div>
+        <div class="dpad" id="dpad">
+            <button id="btnUp">↑</button>
+            <div class="dpad-h">
+                <button id="btnLeft">←</button>
+                <button id="btnRight">→</button>
+            </div>
+            <button id="btnDown">↓</button>
+        </div>
+        <div class="legend">
+            <div class="legend-item">
+                <div class="legend-box" style="background: #9E9E9E;"></div>
+                <span>Старт</span>
+            </div>
+            <div class="legend-item">
+                <div class="legend-box" style="background: #FFD700;"></div>
+                <span>Фініш</span>
+            </div>
+            <div class="legend-item" id="playerLegend">
+                <div class="legend-box" id="legendBox"></div>
+                <span id="playerLegendText">Ви</span>
+            </div>
+        </div>
+        <div class="info">
+            <strong>⌨️/📱 Керування:</strong> Стрілки на клавіатурі або кнопки для переміщення.<br>
+            <strong>🎯 Мета:</strong> Дістатися до золотого фінішу!
+        </div>
+    </div>
+    <div class="death-message" id="deathMessage"></div>
+    <div class="win-message" id="winMessage">
+        <h2>🎉 Вітаємо!</h2>
+        <p>Ви пройшли лабіринт!</p>
+        <p id="moves"></p>
+    </div>
+    <script>
+        const canvas = document.getElementById('mazeCanvas');
+        const ctx = canvas.getContext('2d');
+        const sizeSelect = document.getElementById('size');
+        const newMazeBtn = document.getElementById('newMaze');
+        const repentBtn = document.getElementById('repent');
+        const sinsDisplay = document.getElementById('sins');
+        const winMessage = document.getElementById('winMessage');
+        const deathMessage = document.getElementById('deathMessage');
+        const movesDisplay = document.getElementById('moves');
+        const obedienceSlider = document.getElementById('obedience');
+        const obedienceValue = document.getElementById('obedienceValue');
+        const playerModal = document.getElementById('playerModal');
+        const gameContainer = document.getElementById('gameContainer');
+        const playerNameInput = document.getElementById('playerName');
+        const playerGenderSelect = document.getElementById('playerGender');
+        const startGameBtn = document.getElementById('startGame');
+        const gameTitle = document.getElementById('gameTitle');
+        const playerNameDisplay = document.getElementById('playerNameDisplay');
+        const legendBox = document.getElementById('legendBox');
+        const playerLegendText = document.getElementById('playerLegendText');
+
+        // Mobile buttons
+        const btnUp = document.getElementById('btnUp');
+        const btnDown = document.getElementById('btnDown');
+        const btnLeft = document.getElementById('btnLeft');
+        const btnRight = document.getElementById('btnRight');
+
+        let playerName = '';
+        let playerGender = 'boy';
+        let playerColor = '#2196F3';
+        let playerEmoji = '👦';
+        
+        let gridSize = 15;
+        let cellSize = 30;
+        let maze = [];
+        let playerPos = { x: 0, y: 0 };
+        let targetPos = { x: 0, y: 0 };
+        let animationProgress = 0;
+        let isAnimating = false;
+        let isHittingWall = false;
+        let wallHitDirection = { dx: 0, dy: 0 };
+        let wallHitProgress = 0;
+        let endPos = { x: 0, y: 0 };
+        let moveCount = 0;
+        let gameWon = false;
+        let isGameOver = false;
+        let obedience = 0;
+        let health = 100;
+        let consecutiveObeys = 0;
+        let unforgivenSins = 0;
+        let autoMoveInterval = null;
+        const disobeyMessages = ['Не хочу', 'Не буду', 'Не відчуваю це потрібним'];
+
+        // Player creation
+        startGameBtn.addEventListener('click', () => {
+            playerName = playerNameInput.value.trim() || 'Гравець';
+            playerGender = playerGenderSelect.value;
+            if (playerGender === 'boy') {
+                playerColor = '#2196F3';
+                playerEmoji = '👦';
+            } else {
+                playerColor = '#e91e63';
+                playerEmoji = '👧';
+            }
+            playerNameDisplay.textContent = playerEmoji + ' ' + playerName;
+            playerLegendText.textContent = playerEmoji + ' ' + playerName;
+            legendBox.style.background = playerColor;
+            legendBox.className = `legend-box ${playerGender === 'boy' ? 'legend-boy' : 'legend-girl'}`;
+            gameTitle.innerHTML = `🎮 Лабіринт ${playerEmoji} ${playerName}`;
+            playerModal.style.display = 'none';
+            gameContainer.style.display = 'block';
+            initGame();
+        });
+
+        // Repent button - simple action
+        repentBtn.addEventListener('click', () => {
+            obedience = Math.min(99, Math.floor((obedience + 100) / 2));
+            obedienceSlider.value = obedience;
+            obedienceValue.textContent = obedience + '%';
+            unforgivenSins = 0;
+            sinsDisplay.innerHTML = `Непрощені гріхи: <strong>${unforgivenSins}</strong>`;
+        });
+
+        obedienceSlider.addEventListener('input', (e) => {
+            obedience = parseInt(e.target.value);
+            obedienceValue.textContent = obedience + '%';
+        });
+
+        // Mobile buttons listeners
+        [ 
+            { btn: btnUp, dx: 0, dy: -1 },
+            { btn: btnDown, dx: 0, dy: 1 },
+            { btn: btnLeft, dx: -1, dy: 0 },
+            { btn: btnRight, dx: 1, dy: 0 }
+        ].forEach(({ btn, dx, dy }) => {
+            btn.addEventListener('click', (e) => {
+                e.preventDefault();
+                performMove(dx, dy, true);
+            });
+            btn.addEventListener('touchend', (e) => {
+                e.preventDefault();
+            });
+        });
+
+        // Keyboard
+        document.addEventListener('keydown', (e) => {
+            const dirMap = {
+                'ArrowUp': { dx: 0, dy: -1 },
+                'ArrowDown': { dx: 0, dy: 1 },
+                'ArrowLeft': { dx: -1, dy: 0 },
+                'ArrowRight': { dx: 1, dy: 0 }
+            };
+            if (dirMap[e.key]) {
+                e.preventDefault();
+                performMove(dirMap[e.key].dx, dirMap[e.key].dy, true);
+            }
+        });
+
+        // Popup helper
+        function showPopup(text, className = '') {
+            const popup = document.createElement('div');
+            popup.className = `popup ${className}`;
+            popup.textContent = text;
+            popup.style.fontSize = `${Math.min(cellSize / 2, 24)}px`;
+            const rect = canvas.getBoundingClientRect();
+            const px = rect.left + (playerPos.x * cellSize + cellSize / 2);
+            const py = rect.top + (playerPos.y * cellSize + cellSize / 2) - 50;
+            popup.style.left = px + 'px';
+            popup.style.top = py + 'px';
+            popup.style.transform = 'translate(-50%, 0)';
+            document.body.appendChild(popup);
+            setTimeout(() => popup.remove(), 1500);
+        }
+
+        function showHealthPopup(change, isDamage) {
+            showPopup(isDamage ? `-${change}` : `+${change}`, isDamage ? 'damage-popup' : 'heal-popup');
+        }
+
+        function showWantPopup() {
+            showPopup('Хочу це', 'want-popup');
+        }
+
+        function showDisobeyPopup() {
+            const message = disobeyMessages[Math.floor(Math.random() * disobeyMessages.length)];
+            showPopup(message, 'damage-popup');
+        }
+
+        function showDeathMessage() {
+            const message = `${playerName} ${playerGender === 'boy' ? 'помер' : 'померла'}`;
+            deathMessage.textContent = message;
+            deathMessage.classList.add('show');
+            isGameOver = true;
+            if (autoMoveInterval) clearInterval(autoMoveInterval);
+        }
+
+        // Maze generation functions (unchanged)
+        function generateMaze(size) {
+            const grid = [];
+            for (let y = 0; y < size; y++) {
+                grid[y] = [];
+                for (let x = 0; x < size; x++) {
+                    grid[y][x] = {
+                        walls: { top: true, right: true, bottom: true, left: true }
+                    };
+                }
+            }
+            const stack = [];
+            let current = { x: 0, y: 0 };
+            grid[0][0].visited = true;
+            stack.push(current);
+            while (stack.length > 0) {
+                current = stack[stack.length - 1];
+                const neighbors = getUnvisitedNeighbors(current, grid, size);
+                if (neighbors.length > 0) {
+                    const next = neighbors[Math.floor(Math.random() * neighbors.length)];
+                    removeWall(current, next, grid);
+                    grid[next.y][next.x].visited = true;
+                    stack.push(next);
+                } else {
+                    stack.pop();
+                }
+            }
+            return grid;
+        }
+
+        function getUnvisitedNeighbors(cell, grid, size) {
+            const neighbors = [];
+            const { x, y } = cell;
+            if (y > 0 && !grid[y - 1][x].visited) neighbors.push({ x, y: y - 1 });
+            if (x < size - 1 && !grid[y][x + 1].visited) neighbors.push({ x: x + 1, y });
+            if (y < size - 1 && !grid[y + 1][x].visited) neighbors.push({ x, y: y + 1 });
+            if (x > 0 && !grid[y][x - 1].visited) neighbors.push({ x: x - 1, y });
+            return neighbors;
+        }
+
+        function removeWall(current, next, grid) {
+            const dx = next.x - current.x;
+            const dy = next.y - current.y;
+            if (dx === 1) {
+                grid[current.y][current.x].walls.right = false;
+                grid[next.y][next.x].walls.left = false;
+            } else if (dx === -1) {
+                grid[current.y][current.x].walls.left = false;
+                grid[next.y][next.x].walls.right = false;
+            } else if (dy === 1) {
+                grid[current.y][current.x].walls.bottom = false;
+                grid[next.y][next.x].walls.top = false;
+            } else if (dy === -1) {
+                grid[current.y][current.x].walls.top = false;
+                grid[next.y][next.x].walls.bottom = false;
+            }
+        }
+
+        function drawMaze() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            ctx.strokeStyle = '#333';
+            ctx.lineWidth = Math.max(2, cellSize / 15);
+            for (let y = 0; y < gridSize; y++) {
+                for (let x = 0; x < gridSize; x++) {
+                    const cell = maze[y][x];
+                    const px = x * cellSize;
+                    const py = y * cellSize;
+                    if (x === 0 && y === 0) {
+                        ctx.fillStyle = '#9E9E9E';
+                        ctx.fillRect(px + 2, py + 2, cellSize - 4, cellSize - 4);
+                    }
+                    if (x === endPos.x && y === endPos.y) {
+                        ctx.fillStyle = '#FFD700';
+                        ctx.fillRect(px + 2, py + 2, cellSize - 4, cellSize - 4);
+                    }
+                    ctx.beginPath();
+                    if (cell.walls.top) {
+                        ctx.moveTo(px, py);
+                        ctx.lineTo(px + cellSize, py);
+                    }
+                    if (cell.walls.right) {
+                        ctx.moveTo(px + cellSize, py);
+                        ctx.lineTo(px + cellSize, py + cellSize);
+                    }
+                    if (cell.walls.bottom) {
+                        ctx.moveTo(px, py + cellSize);
+                        ctx.lineTo(px + cellSize, py + cellSize);
+                    }
+                    if (cell.walls.left) {
+                        ctx.moveTo(px, py);
+                        ctx.lineTo(px, py + cellSize);
+                    }
+                    ctx.stroke();
+                }
+            }
+            // Player
+            let currentX = playerPos.x;
+            let currentY = playerPos.y;
+            if (isAnimating) {
+                currentX += (targetPos.x - playerPos.x) * animationProgress;
+                currentY += (targetPos.y - playerPos.y) * animationProgress;
+            } else if (isHittingWall) {
+                const bounce = 0.15 * Math.sin(wallHitProgress * Math.PI);
+                currentX += wallHitDirection.dx * bounce;
+                currentY += wallHitDirection.dy * bounce;
+            }
+            const px = currentX * cellSize + cellSize / 2;
+            const py = currentY * cellSize + cellSize / 2;
+            const radius = cellSize / 3;
+            ctx.fillStyle = playerColor;
+            ctx.beginPath();
+            ctx.arc(px, py, radius, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.strokeStyle = playerGender === 'boy' ? '#1976D2' : '#c2185b';
+            ctx.lineWidth = 2;
+            ctx.stroke();
+            // Health bar
+            if (health > 0) {
+                const barWidth = cellSize * 0.8;
+                const barHeight = Math.max(4, cellSize / 12);
+                const barX = currentX * cellSize + (cellSize - barWidth) / 2;
+                const barY = currentY * cellSize + cellSize / 4 - barHeight - 2;
+                ctx.fillStyle = '#ddd';
+                ctx.fillRect(barX, barY, barWidth, barHeight);
+                ctx.fillStyle = health > 50 ? '#4CAF50' : health > 20 ? '#FF9800' : '#f44336';
+                ctx.fillRect(barX, barY, barWidth * (health / 100), barHeight);
+            }
+        }
+
+        function canMove(fromX, fromY, dx, dy) {
+            const newX = fromX + dx;
+            const newY = fromY + dy;
+            if (newX < 0 || newX >= gridSize || newY < 0 || newY >= gridSize) return false;
+            const cell = maze[fromY][fromX];
+            if (dx === 1 && cell.walls.right) return false;
+            if (dx === -1 && cell.walls.left) return false;
+            if (dy === 1 && cell.walls.bottom) return false;
+            if (dy === -1 && cell.walls.top) return false;
+            return true;
+        }
+
+        function animateMove() {
+            animationProgress += 0.15;
+            if (animationProgress >= 1) {
+                animationProgress = 0;
+                playerPos.x = targetPos.x;
+                playerPos.y = targetPos.y;
+                isAnimating = false;
+                if (playerPos.x === endPos.x && playerPos.y === endPos.y) {
+                    gameWon = true;
+                    movesDisplay.textContent = `Кроків зроблено: ${moveCount}`;
+                    if (autoMoveInterval) clearInterval(autoMoveInterval);
+                    setTimeout(() => winMessage.classList.add('show'), 300);
+                    setTimeout(() => winMessage.classList.remove('show'), 4000);
+                }
+            }
+            drawMaze();
+            if (isAnimating) requestAnimationFrame(animateMove);
+        }
+
+        function animateWallHit() {
+            wallHitProgress += 0.2;
+            if (wallHitProgress >= 1) {
+                wallHitProgress = 0;
+                isHittingWall = false;
+            }
+            drawMaze();
+            if (isHittingWall) requestAnimationFrame(animateWallHit);
+        }
+
+        function performMove(dx, dy, isPlayerCommand = true) {
+            if (gameWon || isGameOver || isAnimating || isHittingWall || health <= 0) return;
+            let finalDx = dx;
+            let finalDy = dy;
+            if (isPlayerCommand) {
+                const obeyRoll = Math.random() * 100;
+                if (obeyRoll > obedience) {
+                    showDisobeyPopup();
+                    consecutiveObeys = 0;
+                    unforgivenSins += 1;
+                    obedience = Math.max(0, obedience - 1);
+                    obedienceSlider.value = obedience;
+                    obedienceValue.textContent = obedience + '%';
+                    sinsDisplay.innerHTML = `Непрощені гріхи: <strong>${unforgivenSins}</strong>`;
+                    const actions = [
+                        { dx: 0, dy: 0 }, { dx: 0, dy: -1 }, { dx: 0, dy: 1 },
+                        { dx: -1, dy: 0 }, { dx: 1, dy: 0 }
+                    ];
+                    const filtered = actions.filter(a => !(a.dx === dx && a.dy === dy));
+                    const randomAction = filtered[Math.floor(Math.random() * filtered.length)];
+                    finalDx = randomAction.dx;
+                    finalDy = randomAction.dy;
+                } else {
+                    consecutiveObeys += 1;
+                    if (consecutiveObeys >= 3) {
+                        health = Math.min(100, health + 5);
+                        showHealthPopup(5, false);
+                    }
+                    if (consecutiveObeys % 5 === 0) {
+                        obedience = Math.min(99, obedience + 1);
+                        obedienceSlider.value = obedience;
+                        obedienceValue.textContent = obedience + '%';
+                    }
+                }
+            } else {
+                showWantPopup();
+            }
+            if (finalDx === 0 && finalDy === 0) return;
+            if (!canMove(playerPos.x, playerPos.y, finalDx, finalDy)) {
+                isHittingWall = true;
+                wallHitProgress = 0;
+                wallHitDirection = { dx: finalDx, dy: finalDy };
+                health = Math.max(0, health - 10);
+                showHealthPopup(10, true);
+                canvas.style.animation = 'shake 0.3s';
+                setTimeout(() => { canvas.style.animation = ''; }, 300);
+                if (health <= 0) {
+                    setTimeout(showDeathMessage, 500);
+                } else {
+                    requestAnimationFrame(animateWallHit);
+                }
+                return;
+            }
+            targetPos.x = playerPos.x + finalDx;
+            targetPos.y = playerPos.y + finalDy;
+            moveCount++;
+            isAnimating = true;
+            animationProgress = 0;
+            requestAnimationFrame(animateMove);
+        }
+
+        function startAutoMoves() {
+            if (autoMoveInterval) clearInterval(autoMoveInterval);
+            autoMoveInterval = setInterval(() => {
+                if (gameWon || isGameOver || health <= 0 || isAnimating || isHittingWall) return;
+                const directions = [
+                    { dx: 0, dy: -1 }, { dx: 0, dy: 1 },
+                    { dx: -1, dy: 0 }, { dx: 1, dy: 0 }
+                ];
+                const randomDir = directions[Math.floor(Math.random() * directions.length)];
+                performMove(randomDir.dx, randomDir.dy, false);
+            }, 5000);
+        }
+
+        function updateCanvasSize() {
+            const maxSize = Math.min(window.innerWidth * 0.95, window.innerHeight * 0.6);
+            cellSize = Math.floor(maxSize / gridSize);
+            canvas.width = cellSize * gridSize;
+            canvas.height = cellSize * gridSize;
+            drawMaze();
+        }
+
+        function initGame() {
+            gridSize = parseInt(sizeSelect.value);
+            maze = generateMaze(gridSize);
+            playerPos = { x: 0, y: 0 };
+            targetPos = { x: 0, y: 0 };
+            endPos = { x: gridSize - 1, y: gridSize - 1 };
+            animationProgress = 0;
+            isAnimating = false;
+            isHittingWall = false;
+            moveCount = 0;
+            gameWon = false;
+            isGameOver = false;
+            health = 100;
+            consecutiveObeys = 0;
+            unforgivenSins = 0;
+            obedience = parseInt(obedienceSlider.value);
+            obedienceValue.textContent = obedience + '%';
+            sinsDisplay.innerHTML = `Непрощені гріхи: <strong>${unforgivenSins}</strong>`;
+            updateCanvasSize();
+            startAutoMoves();
+            deathMessage.classList.remove('show');
+            winMessage.classList.remove('show');
+        }
+
+        newMazeBtn.addEventListener('click', initGame);
+        sizeSelect.addEventListener('change', initGame);
+
+        // Resize handler
+        let resizeTimeout;
+        window.addEventListener('resize', () => {
+            clearTimeout(resizeTimeout);
+            resizeTimeout = setTimeout(updateCanvasSize, 250);
+        });
+
+        // Close messages
+        winMessage.addEventListener('click', () => winMessage.classList.remove('show'));
+        deathMessage.addEventListener('click', () => deathMessage.classList.remove('show'));
+    </script>
+</body>
+</html>
